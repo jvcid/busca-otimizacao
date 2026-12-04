@@ -1,0 +1,48 @@
+# Planejamento — Pessoa 1
+
+Siga as regras e o contrato de experimentos do [planejamento geral](PLANEJAMENTO.md). Escreva a metodologia e os resultados da busca contínua, das oito rainhas e do LRS usado na comparação.
+
+Trabalhe em `continua.py` e `rainhas.py`, com testes em `test_continua.py` e `test_rainhas.py`. Na etapa 2, implemente o LRS com dimensão definida pelos limites do problema. Na etapa 5A, valide a mesma implementação em 50 dimensões.
+
+## Etapa 1 — Seis funções objetivo
+
+Parte da [base compartilhada](PLANEJAMENTO.md#etapa-1--base-compartilhada).
+
+| Função | Objetivo | Domínio de x₁ | Domínio de x₂ |
+| --- | --- | --- | --- |
+| 1. Soma de quadrados | Minimizar | [−100, 100] | [−100, 100] |
+| 2. Dois termos exponenciais | Maximizar | [−2, 4] | [−2, 5] |
+| 3. Ackley | Minimizar | [−8, 8] | [−8, 8] |
+| 4. Rastrigin 2D | Minimizar | [−5,12 a 5,12] | [−5,12 a 5,12] |
+| 5. Cosseno e exponencial | Maximizar | [−10, 10] | [−10, 10] |
+| 6. Oscilatória com senos | Maximizar | [−1, 3] | [−1, 3] |
+
+- [ ] Conferir as fórmulas nas páginas 2 a 5 e registrar as interpretações. Na função 2, verificar se o expoente do segundo termo é `-((x1 - 1.7)**2 + (x2 - 1.7)**2)`, leitura compatível com a escala do gráfico. Na função 3, conferir o fechamento do expoente dos cossenos.
+- [ ] Implementar as seis funções com domínio, sentido e ótimo analítico ou referência numérica independente. Documentar método, precisão e tolerância no valor objetivo.
+- [ ] Testar valores conhecidos, limites e sentido nas seis funções.
+
+## Etapa 2 — Busca contínua
+
+**Modelo** `gpt-6.2-sol`, esforço médio. Depende da etapa 1.
+
+- [ ] Implemente Hill Climbing, LRS e GRS com função, caixa e sentido configuráveis. Valide candidatos contra a caixa e use até 1.000 iterações por rodada, com parada antecipada configurável por estagnação.
+- [ ] Hill Climbing começa no vetor de limites inferiores. Restrinja cada componente do deslocamento a `ε`, com 0,1 como referência, e documente vizinhança e desempate. LRS parte de sorteio uniforme na caixa e usa perturbação gaussiana com `0 < σ < 1`. GRS amostra uniformemente toda a caixa. Confira no material de aula a menção a `σ` no GRS.
+- [ ] Execute 100 rodadas para cada uma das 18 combinações, totalizando 1.800 rodadas-base. Faça as varreduras de `ε` e `σ` separadamente. Relate o menor valor testado que atingiu a referência dentro da tolerância, a taxa de sucesso e os casos em que nenhum valor atingiu o alvo. Calcule a moda do valor objetivo com precisão declarada e registre empates.
+- [ ] **Aceite** Os testes cobrem início, caixa, sentido, reprodutibilidade, paradas, moda e empates. As saídas contêm as 18 combinações, os 1.800 registros, varreduras e tabela de modas por problema e método.
+
+## Etapa 3 — Têmpera Simulada para oito rainhas
+
+**Modelo** `gpt-6.2-sol`, esforço médio. Depende da etapa 1.
+
+- [ ] Represente uma rainha por coluna com linhas de 1 a 8. Maximize `28 - h(x)`, em que `h(x)` conta pares atacantes na linha ou diagonal. Defina temperatura inicial, resfriamento geométrico e vizinhança que muda uma rainha de linha. Aceite pioras probabilisticamente e encerre no valor 28 ou no teto de iterações.
+- [ ] Reinicie com estados aleatórios até obter 92 tuplas distintas. Preserve orientações diferentes e registre tentativas, avaliações, tempo, duplicatas e evolução das descobertas.
+- [ ] **Aceite** Testes cobrem tabuleiros válidos e colisões por linha ou diagonal, vizinhança, resfriamento e parada. Um validador independente confirma as 92 tuplas e a aptidão 28. O custo da busca fica registrado.
+
+## Etapa 5A — LRS em 50 dimensões
+
+**Modelo** `gpt-6.2-sol`, esforço médio. Depende da etapa 2. A rodada de integração usa a função da [etapa 5B](PLANEJAMENTO_PESSOA_2.md#etapa-5b--genético-real-e-comparação-em-50-dimensões).
+
+- [ ] Confirmar que os testes em 2D continuam passando.
+- [ ] Validar o LRS de `continua.py` com semente fixa em 50 dimensões, respeitando limites e orçamento de avaliações.
+- [ ] Entregar à Pessoa 2 o ponto de chamada, a configuração e o resultado.
+- [ ] Revisar com a Pessoa 2 a análise comparativa.
