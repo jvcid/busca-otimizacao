@@ -1,0 +1,100 @@
+[
+  {
+    "elites": 0,
+    "rodadas": 30,
+    "custo_alvo": 6832.091434250673,
+    "sucessos": 22,
+    "falhas": 8,
+    "taxa_sucesso": 0.7333333333333333,
+    "modas_geracao_sucessos": [
+      65,
+      75,
+      89,
+      95
+    ],
+    "frequencia_modal": 2,
+    "interpretacao_moda": "multimodal",
+    "frequencias_geracao_sucessos": {
+      "63": 1,
+      "65": 2,
+      "66": 1,
+      "67": 1,
+      "70": 1,
+      "72": 1,
+      "75": 2,
+      "78": 1,
+      "83": 1,
+      "84": 1,
+      "85": 1,
+      "87": 1,
+      "89": 2,
+      "93": 1,
+      "94": 1,
+      "95": 2,
+      "96": 1,
+      "99": 1
+    },
+    "melhor_custo": 6700.00908949256,
+    "pior_custo": 7927.669692017734,
+    "custo_medio": 6920.849158235754,
+    "custo_mediano": 6818.672666795046,
+    "desvio_padrao_amostral_custo": 258.0560533810396,
+    "avaliacoes_medias": 8690,
+    "tempo_medio_s": 0.4190745033333466,
+    "motivos_parada": {
+      "custo_alvo": 22,
+      "orcamento_avaliacoes": 8
+    }
+  },
+  {
+    "elites": 2,
+    "rodadas": 30,
+    "custo_alvo": 6832.091434250673,
+    "sucessos": 13,
+    "falhas": 17,
+    "taxa_sucesso": 0.43333333333333335,
+    "modas_geracao_sucessos": [
+      53,
+      54,
+      57,
+      60,
+      64,
+      68,
+      75,
+      81,
+      83,
+      85,
+      91,
+      94,
+      96
+    ],
+    "frequencia_modal": 1,
+    "interpretacao_moda": "sem_repeticao",
+    "frequencias_geracao_sucessos": {
+      "53": 1,
+      "54": 1,
+      "57": 1,
+      "60": 1,
+      "64": 1,
+      "68": 1,
+      "75": 1,
+      "81": 1,
+      "83": 1,
+      "85": 1,
+      "91": 1,
+      "94": 1,
+      "96": 1
+    },
+    "melhor_custo": 6779.379725836111,
+    "pior_custo": 8030.441203853632,
+    "custo_medio": 7060.345470362645,
+    "custo_mediano": 6889.824140647623,
+    "desvio_padrao_amostral_custo": 336.12177554394657,
+    "avaliacoes_medias": 8848.133333333333,
+    "tempo_medio_s": 0.4187575266667409,
+    "motivos_parada": {
+      "orcamento_avaliacoes": 17,
+      "custo_alvo": 13
+    }
+  }
+]
