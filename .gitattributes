@@ -1,0 +1,2 @@
+# Preservar os bytes e as quebras de linha do CSV fornecido.
+dados/CaixeiroGruposGA.csv -text whitespace=cr-at-eol
