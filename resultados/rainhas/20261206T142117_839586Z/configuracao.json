@@ -1,0 +1,18 @@
+{
+  "python": "3.15.0",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "processador": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "limites": [
+    1,
+    8
+  ],
+  "sentido": "maximizar",
+  "temperatura_inicial": 2.0,
+  "resfriamento": 0.995,
+  "max_iteracoes": 2000,
+  "semente_inicial": 42,
+  "incremento_semente": 1,
+  "max_tentativas": null,
+  "aptidao_otima": 28,
+  "alvo_solucoes_distintas": 92
+}
