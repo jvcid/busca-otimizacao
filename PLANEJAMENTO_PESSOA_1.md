@@ -50,9 +50,23 @@ python -m busca_otimizacao.experimentos_continua
 
 **Modelo** `gpt-6.2-sol`, esforço médio. Depende da etapa 1.
 
-- [ ] Represente uma rainha por coluna com linhas de 1 a 8. Maximize `28 - h(x)`, em que `h(x)` conta pares atacantes na linha ou diagonal. Defina temperatura inicial, resfriamento geométrico e vizinhança que muda uma rainha de linha. Aceite pioras probabilisticamente e encerre no valor 28 ou no teto de iterações.
-- [ ] Reinicie com estados aleatórios até obter 92 tuplas distintas. Preserve orientações diferentes e registre tentativas, avaliações, tempo, duplicatas e evolução das descobertas.
-- [ ] **Aceite** Testes cobrem tabuleiros válidos e colisões por linha ou diagonal, vizinhança, resfriamento e parada. Um validador independente confirma as 92 tuplas e a aptidão 28. O custo da busca fica registrado.
+- [x] Represente uma rainha por coluna com linhas de 1 a 8. Maximize `28 - h(x)`, em que `h(x)` conta pares atacantes na linha ou diagonal. Defina temperatura inicial, resfriamento geométrico e vizinhança que muda uma rainha de linha. Aceite pioras probabilisticamente e encerre no valor 28 ou no teto de iterações.
+- [x] Reinicie com estados aleatórios até obter 92 tuplas distintas. Preserve orientações diferentes e registre tentativas, avaliações, tempo, duplicatas e evolução das descobertas.
+- [x] **Aceite** Testes cobrem tabuleiros válidos e colisões por linha ou diagonal, vizinhança, resfriamento e parada. Um validador independente confirma as 92 tuplas e a aptidão 28. O custo da busca fica registrado.
+
+**Protocolo.** Cada tentativa sorteia uma linha uniforme e independente para cada coluna. O vizinho sorteia uma coluna e uma das outras sete linhas, ambas uniformemente. A temperatura começa em `2.0` e é multiplicada por `0.995` após cada iteração. Melhoras e empates são aceitos. Uma piora de variação `Δ < 0` é aceita com probabilidade `exp(Δ/T)`. A tentativa devolve o melhor estado visitado e termina com aptidão `28` ou após `2.000` iterações. A bateria começa na semente `42` e usa a semente seguinte a cada reinício.
+
+**Validação no Python 3.15.0.** Os 73 testes passaram. Duas execuções curtas com a semente 42 reproduziram as 12 tentativas e descobertas, com variação nos tempos. Após a busca completa, o validador enumerou as permutações de linhas e filtrou as colisões por diagonais. As 92 soluções obtidas coincidiram com o conjunto enumerado e tiveram aptidão `28`.
+
+**Custo observado.** A execução completa fez 427 tentativas, com 92 descobertas, 300 soluções repetidas e 35 tentativas que atingiram o teto. Foram 350.979 iterações e 351.406 avaliações. A soma dos tempos das tentativas foi de 0,459 s, contando a geração do estado inicial e a busca. A escrita dos CSVs e a validação por permutações ocorrem fora dessa medição. A 46ª solução apareceu na tentativa 65, e as outras 46 exigiram mais 362 tentativas. A avaliação conta os pares com tabelas de ocupação em `O(n)` para `n` rainhas, com uma avaliação inicial e outra por iteração.
+
+```powershell
+python -m unittest discover -s tests
+python -m busca_otimizacao.experimentos_rainhas --max-tentativas 12 --semente 42 --saida "$env:TEMP\busca-etapa3-verificacao"
+python -m busca_otimizacao.experimentos_rainhas
+```
+
+**Evidências.** [Configuração e ambiente](resultados/rainhas/20261206T142117_839586Z/configuracao.json), [tentativas](resultados/rainhas/20261206T142117_839586Z/rodadas.csv), [ordem das descobertas](resultados/rainhas/20261206T142117_839586Z/descobertas.csv) e [resumo](resultados/rainhas/20261206T142117_839586Z/resumo.json). A consolidação no relatório fica para a etapa 6.
 
 ## Etapa 5A — LRS em 50 dimensões
 
