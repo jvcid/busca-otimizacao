@@ -91,6 +91,7 @@ class ResultadoBusca:
     iteracoes: int
     avaliacoes: int
     motivo_parada: Literal["max_iteracoes", "max_avaliacoes", "estagnacao"]
+    historico: tuple[float, ...] = ()
 
 
 def hill_climbing(
@@ -125,11 +126,14 @@ def lrs(
     max_avaliacoes: int | None = None,
     max_iteracoes: int | None = None,
     estagnacao: int | None = None,
+    registrar_historico: bool = False,
 ) -> ResultadoBusca:
     """Perturba o melhor vetor com ruído gaussiano em cada coordenada.
 
     O orçamento conta a avaliação inicial. Sem teto de iterações explícito,
     usa o orçamento informado ou 1.000 iterações quando não houver orçamento.
+    Com registrar_historico, historico[i] guarda o melhor valor após i + 1
+    avaliações. Por padrão, o histórico é vazio.
     """
     if not 0 < sigma < 1:
         raise ValueError("sigma deve satisfazer 0 < sigma < 1.")
@@ -141,7 +145,7 @@ def lrs(
         max_iteracoes = 1000 if max_avaliacoes is None else max_avaliacoes - 1
     return _buscar(
         funcao, limites, sentido, "lrs", semente, max_iteracoes, estagnacao,
-        passo=sigma, max_avaliacoes=max_avaliacoes,
+        passo=sigma, max_avaliacoes=max_avaliacoes, registrar_historico=registrar_historico,
     )
 
 
@@ -192,6 +196,7 @@ def _buscar(
     passo: float = 0,
     tentativas_por_iteracao: int = 1,
     max_avaliacoes: int | None = None,
+    registrar_historico: bool = False,
 ) -> ResultadoBusca:
     if not limites or any(
         not (inferior <= superior and isfinite(superior - inferior))
@@ -216,6 +221,7 @@ def _buscar(
     rng = Random(semente)
     melhor = tuple(inferior for inferior, _ in limites) if metodo == "hill_climbing" else _sortear_uniforme(rng, limites)
     melhor_valor = avaliar(melhor)
+    historico = [melhor_valor] if registrar_historico else None
     fator = 1 if sentido == "maximizar" else -1
     avaliacoes = 1
     iteracoes = 0
@@ -237,11 +243,18 @@ def _buscar(
             candidato = _gerar_candidato(rng, metodo, melhor, limites, passo)
             valor = avaliar(candidato)
             avaliacoes += 1
-            if fator * valor > fator * melhor_valor:
+            melhorou = fator * valor > fator * melhor_valor
+            if melhorou:
                 melhor, melhor_valor = candidato, valor
                 sem_melhora = 0
+            if historico is not None:
+                historico.append(melhor_valor)
+            if melhorou:
                 break
         else:
             sem_melhora += 1
 
-    return ResultadoBusca(melhor, melhor_valor, iteracoes, avaliacoes, motivo)
+    return ResultadoBusca(
+        melhor, melhor_valor, iteracoes, avaliacoes, motivo,
+        historico=tuple(historico) if historico is not None else (),
+    )

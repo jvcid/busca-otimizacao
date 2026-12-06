@@ -1,6 +1,8 @@
 import json
 import math
 import unittest
+from dataclasses import replace
+from itertools import accumulate
 from random import Random
 
 from busca_otimizacao.comparacao_50d import LIMITES_50D, funcao_50d, validar_vetor_50d
@@ -166,11 +168,13 @@ class TestBuscaContinua(unittest.TestCase):
             with self.subTest(orcamento=orcamento, teto=teto):
                 resultado = lrs(
                     sum, ((-1, 1),) * 3, "minimizar", semente=42,
-                    max_avaliacoes=orcamento, max_iteracoes=teto,
+                    max_avaliacoes=orcamento, max_iteracoes=teto, registrar_historico=True,
                 )
                 self.assertEqual(resultado.avaliacoes, avaliacoes)
                 self.assertEqual(resultado.iteracoes, avaliacoes - 1)
                 self.assertEqual(resultado.motivo_parada, motivo)
+                self.assertEqual(len(resultado.historico), avaliacoes)
+                self.assertEqual(resultado.historico[-1], resultado.valor_objetivo)
 
     def test_lrs_na_funcao_compartilhada_em_50_dimensoes(self):
         avaliacoes = []
@@ -183,7 +187,7 @@ class TestBuscaContinua(unittest.TestCase):
 
         orcamento = 100
         opcoes = {"semente": 42, "sigma": 0.1, "max_avaliacoes": orcamento}
-        resultado = lrs(avaliar, LIMITES_50D, "minimizar", **opcoes)
+        resultado = lrs(avaliar, LIMITES_50D, "minimizar", registrar_historico=True, **opcoes)
 
         self.assertEqual(len(avaliacoes), orcamento)
         self.assertEqual(resultado.avaliacoes, orcamento)
@@ -192,7 +196,10 @@ class TestBuscaContinua(unittest.TestCase):
         melhor_ponto, melhor_valor = min(avaliacoes, key=lambda avaliacao: avaliacao[1])
         self.assertEqual(resultado.solucao, melhor_ponto)
         self.assertEqual(resultado.valor_objetivo, melhor_valor)
-        self.assertEqual(resultado, lrs(funcao_50d, LIMITES_50D, "minimizar", **opcoes))
+        self.assertEqual(resultado.historico, tuple(accumulate((valor for _, valor in avaliacoes), min)))
+        self.assertEqual(
+            replace(resultado, historico=()), lrs(funcao_50d, LIMITES_50D, "minimizar", **opcoes),
+        )
 
     def test_melhoria_reinicia_contagem_de_estagnacao(self):
         valores = iter([0, 0, 1, 1, 2, 2, 2])
