@@ -28,7 +28,17 @@ O PDF cita `CaixeiroGrupos.csv`. O anexo tem 161 linhas sem cabeçalho, com coor
 
 **Modelo** `gpt-6.2-astra`, esforço alto. O genético pode começar após a etapa 1. A bateria comparativa depende do [LRS da etapa 5A](PLANEJAMENTO_PESSOA_1.md#etapa-5a--lrs-em-50-dimensões) e do domínio registrado.
 
-- [ ] Implemente a função compartilhada da página 8 para minimizar com `n = 50` e `cos(πxᵢ)`. O mínimo de referência é `f(0) = 0`, pois cada parcela `xᵢ² + 10(1 − cos(πxᵢ))` é não negativa. A faixa provisória é de −5,12 a 5,12 por variável. Confira o domínio no material de aula antes da bateria.
-- [ ] Implemente o genético com representação real, SBX com `η = 1` e mutação gaussiana. Registre seleção, tratamento de candidatos fora da caixa, probabilidade de mutação e desvio-padrão.
+- [x] Implemente a função compartilhada da página 8 para minimizar com `n = 50` e `cos(πxᵢ)`. O mínimo de referência é `f(0) = 0`, pois cada parcela `xᵢ² + 10(1 − cos(πxᵢ))` é não negativa. Adotada a faixa de −5,12 a 5,12 por variável como decisão da equipe após consultar o material, que não especifica o domínio deste problema. Justificativa em `docs/DECISOES_EXPERIMENTAIS_PESSOA2.md`.
+- [x] Implemente o genético com representação real, SBX com `η = 1` e mutação gaussiana. Registre seleção, tratamento de candidatos fora da caixa, probabilidade de mutação e desvio-padrão.
 - [ ] Compare diferentes populações com o LRS no executor comum. Relate distância ao ótimo, dispersão, tempo, memória de pico e curvas por avaliações. Justifique o tamanho de população que equilibra qualidade e custo nas condições testadas.
 - [ ] **Aceite** Os testes verificam valores conhecidos, dimensões, caixa, filhos válidos e orçamento. Tabelas e curvas incluem o LRS e todos os tamanhos de população e sustentam a conclusão da dupla.
+
+### Evidência do núcleo da etapa 5B
+
+Implementado e testado em `comparacao_50d.py`, com executor `executar_genetico_real.py`. A suíte completa passou em 78 testes no Python 3.12.16. Execução curta: N=30, 50 gerações, orçamento 2000, semente 42; 1430 avaliações e valor final 549.561184. Execução padrão: N=50, 9986 avaliações e valor final 253.674210. Operadores, configuração, caixa, medição e limitações estão documentados.
+
+A etapa 5B inteira não está concluída: falta comparar populações com o LRS da Pessoa 1 e produzir a análise e as curvas.
+
+### Bateria entre populações da etapa 5B
+
+Disponível `executar_experimentos_50d.py`, com populações padrão 30, 50 e 100, sementes pareadas, resumo, tempo, medição opcional de memória e curvas tabulares por avaliações. Suíte completa: 89 testes aprovados localmente. O LRS ainda não foi localizado nos repositórios, portanto o item de comparação entre métodos permanece desmarcado. Não confundir a conclusão desta bateria parcial com o aceite da etapa inteira.
