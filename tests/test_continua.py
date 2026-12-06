@@ -3,6 +3,7 @@ import math
 import unittest
 from random import Random
 
+from busca_otimizacao.comparacao_50d import LIMITES_50D, funcao_50d, validar_vetor_50d
 from busca_otimizacao.continua import PROBLEMAS, grs, hill_climbing, lrs
 from busca_otimizacao.experimentos_continua import resumir_valores
 
@@ -170,6 +171,28 @@ class TestBuscaContinua(unittest.TestCase):
                 self.assertEqual(resultado.avaliacoes, avaliacoes)
                 self.assertEqual(resultado.iteracoes, avaliacoes - 1)
                 self.assertEqual(resultado.motivo_parada, motivo)
+
+    def test_lrs_na_funcao_compartilhada_em_50_dimensoes(self):
+        avaliacoes = []
+
+        def avaliar(ponto):
+            validar_vetor_50d(ponto)
+            valor = funcao_50d(ponto)
+            avaliacoes.append((ponto, valor))
+            return valor
+
+        orcamento = 100
+        opcoes = {"semente": 42, "sigma": 0.1, "max_avaliacoes": orcamento}
+        resultado = lrs(avaliar, LIMITES_50D, "minimizar", **opcoes)
+
+        self.assertEqual(len(avaliacoes), orcamento)
+        self.assertEqual(resultado.avaliacoes, orcamento)
+        self.assertEqual(resultado.iteracoes, orcamento - 1)
+        self.assertEqual(resultado.motivo_parada, "max_avaliacoes")
+        melhor_ponto, melhor_valor = min(avaliacoes, key=lambda avaliacao: avaliacao[1])
+        self.assertEqual(resultado.solucao, melhor_ponto)
+        self.assertEqual(resultado.valor_objetivo, melhor_valor)
+        self.assertEqual(resultado, lrs(funcao_50d, LIMITES_50D, "minimizar", **opcoes))
 
     def test_melhoria_reinicia_contagem_de_estagnacao(self):
         valores = iter([0, 0, 1, 1, 2, 2, 2])

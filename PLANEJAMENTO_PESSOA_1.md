@@ -72,7 +72,20 @@ python -m busca_otimizacao.experimentos_rainhas
 
 **Modelo** `gpt-6.2-sol`, esforço médio. Depende da etapa 2. A rodada de integração usa a função da [etapa 5B](PLANEJAMENTO_PESSOA_2.md#etapa-5b--genético-real-e-comparação-em-50-dimensões).
 
-- [ ] Confirmar que os testes em 2D continuam passando.
-- [ ] Validar o LRS de `continua.py` com semente fixa em 50 dimensões, respeitando limites e orçamento de avaliações.
+- [x] Confirmar que os testes em 2D continuam passando.
+- [x] Validar o LRS de `continua.py` com semente fixa em 50 dimensões, respeitando limites e orçamento de avaliações.
 - [ ] Entregar à Pessoa 2 o ponto de chamada, a configuração e o resultado.
 - [ ] Revisar com a Pessoa 2 a análise comparativa.
+
+**Validação no Python 3.15.0.** `python -m unittest discover -s tests` passou com 112 testes, incluindo o novo caso de integração em 50 dimensões. A rodada curta com semente `42` e 100 avaliações foi reproduzida e chegou a `642.913529818951`.
+
+**Ponto de chamada para a Pessoa 2.** Use a função e os limites compartilhados. O `sigma = 0.1` vem da configuração-base da etapa 2. O teto de 10.000 avaliações corresponde ao padrão da bateria do genético real. Com os parâmetros abaixo, o LRS conta o ponto inicial e executa uma avaliação por iteração até esgotar o orçamento, com a parada por estagnação desativada.
+
+```python
+from busca_otimizacao.comparacao_50d import LIMITES_50D, funcao_50d
+from busca_otimizacao.continua import lrs
+
+resultado = lrs(funcao_50d, LIMITES_50D, "minimizar", semente=42, sigma=0.1, max_avaliacoes=10_000)
+```
+
+**Resultado.** A rodada de 10.000 avaliações e 9.999 iterações reduziu o objetivo de `1011.773672570447502` para `479.954856551425848`, com parada `max_avaliacoes`. O erro em relação a `f(0) = 0` foi `479.954856551425848`, acima da tolerância de `1e-6`. A repetição confirmou o mesmo resultado, as 50 coordenadas dentro de `[-5.12, 5.12]` em todas as avaliações e a contagem das chamadas. Consulte a [configuração](resultados/lrs_50d/20261206T192616_320761Z/configuracao.json) e o [registro com a solução](resultados/lrs_50d/20261206T192616_320761Z/rodadas.csv).
