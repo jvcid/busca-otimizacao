@@ -17,9 +17,11 @@ Parte da [base compartilhada](PLANEJAMENTO.md#etapa-1--base-compartilhada).
 | 5. Cosseno e exponencial | Maximizar | [−10, 10] | [−10, 10] |
 | 6. Oscilatória com senos | Maximizar | [−1, 3] | [−1, 3] |
 
-- [ ] Conferir as fórmulas nas páginas 2 a 5 e registrar as interpretações. Na função 2, verificar se o expoente do segundo termo é `-((x1 - 1.7)**2 + (x2 - 1.7)**2)`, leitura compatível com a escala do gráfico. Na função 3, conferir o fechamento do expoente dos cossenos.
-- [ ] Implementar as seis funções com domínio, sentido e ótimo analítico ou referência numérica independente. Documentar método, precisão e tolerância no valor objetivo.
-- [ ] Testar valores conhecidos, limites e sentido nas seis funções.
+- [x] Conferir as fórmulas nas páginas 2 a 5 e registrar as interpretações. Na função 2, verificar se o expoente do segundo termo é `-((x1 - 1.7)**2 + (x2 - 1.7)**2)`, leitura compatível com a escala do gráfico. Na função 3, conferir o fechamento do expoente dos cossenos.
+- [x] Implementar as seis funções com domínio, sentido e ótimo analítico ou referência numérica independente. Documentar método, precisão e tolerância no valor objetivo.
+- [x] Testar valores conhecidos, limites e sentido nas seis funções.
+
+**Validação no Python 3.15.0.** A suíte completa passou nos 55 testes. A rodada curta com semente 42 foi reproduzida. As fórmulas, referências e comandos estão em [Funções contínuas da AV3](docs/FUNCOES_CONTINUAS.md).
 
 ## Etapa 2 — Busca contínua
 
