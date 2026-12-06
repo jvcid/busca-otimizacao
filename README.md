@@ -6,11 +6,11 @@ Trabalho AV3 de Inteligência Artificial. Organização conforme `PLANEJAMENTO.m
 
 Implementados: leitura validada do CSV, distâncias 3D, matriz simétrica, validação de permutações, população inicial, torneio, recombinação de dois cortes, mutação por troca, elitismo opcional, evolução, paradas e exportação de uma rodada.
 
-Disponível também o executor de piloto e comparação de elitismo, com alvo experimental fixado antes da comparação, sementes separadas, moda, sucessos e falhas. Pendentes: reproduzir e interpretar a bateria no ambiente do integrante, preparar figuras, implementar o genético real de 50 variáveis, integrar o LRS e escrever os resultados finais. A etapa 4 completa ainda não está validada; o núcleo e a execução curta estão testados. A integração das funções e rainhas da Pessoa 1 continua independente.
+Disponível também o executor de piloto e comparação de elitismo, com alvo experimental fixado antes da comparação, sementes separadas, moda, sucessos e falhas. Pendentes: consolidar a interpretação da bateria, preparar figuras, reproduzir a comparação entre populações, integrar o LRS na comparação entre métodos e escrever o relatório final. O núcleo do genético real e seu executor individual já estão implementados e testados. O núcleo do caixeiro e a bateria completa foram validados e reproduzidos pelo integrante; figuras e redação final permanecem pendentes. A integração das funções e rainhas da Pessoa 1 continua independente.
 
 ## Ambiente
 
-O planejamento define Python 3.15.0. O integrante validou os 38 testes do núcleo nesse ambiente. A atualização de experimentos contém 51 testes; consulte `docs/VALIDACAO_ELITISMO.md` para a validação local e execute novamente em 3.15.0. Usa somente a biblioteca padrão, sem pacotes externos ou algoritmos prontos.
+O planejamento inicial citava Python 3.15.0. O protocolo da bateria completa do integrante registra Python 3.15.2 no Windows, com os 51 testes do caixeiro aprovados. A atualização do genético real e de sua bateria foi validada em Python 3.12.16 e amplia a suíte para 89 testes; execute novamente no ambiente do integrante. Usa somente a biblioteca padrão, sem pacotes externos ou algoritmos prontos.
 
 Na raiz do projeto:
 
@@ -67,7 +67,7 @@ Rodada curta executada em Python 3.12.16, população 30, gerações 50, torneio
 | --- | --- |
 | busca_otimizacao/caixeiro.py | Dados, rotas, operadores e execução do genético 3D |
 | busca_otimizacao/rotas.py | Compatibilidade com o import antigo da função de distância, sem implementação duplicada |
-| busca_otimizacao/comparacao_50d.py | Espaço reservado para a etapa posterior de 50 variáveis |
+| busca_otimizacao/comparacao_50d.py | Função de 50 variáveis, operadores reais e execução do genético; integração com LRS pendente |
 | executar_caixeiro.py | Leitura, opções de terminal e exportação |
 | tests/test_caixeiro.py | Testes da Pessoa 2 para o caixeiro |
 
@@ -109,3 +109,79 @@ Cada chamada cria uma pasta com data e hora em `resultados/elitismo/`. O termina
 `--elites 0 2 5` permite mais configurações. `--rodadas`, `--rodadas-piloto`, `--semente`, `--semente-piloto`, `--populacao`, `--geracoes`, `--torneio`, `--max-avaliacoes`, `--dados` e `--saida` são configuráveis. Alterar os parâmetros define outro experimento; não escolher uma nova configuração apenas para melhorar o resultado já observado.
 
 Módulo da bateria: `busca_otimizacao/experimentos_caixeiro.py`. Testes: `tests/test_experimentos_caixeiro.py`. O executor individual `executar_caixeiro.py` continua compatível com os comandos anteriores.
+
+## Genético real de 50 variáveis
+
+O módulo `busca_otimizacao/comparacao_50d.py` implementa a função do enunciado com `cos(pi*x)`, população real, torneio, SBX com eta=1, mutação gaussiana, elitismo e paradas. Esta atualização ainda não integra nem executa o LRS da Pessoa 1. As decisões metodológicas estão em `docs/DECISOES_EXPERIMENTAIS_PESSOA2.md`.
+
+Validação e execução curta:
+
+```powershell
+py -m unittest discover -s tests -v
+py executar_genetico_real.py --populacao 30 --geracoes 50 --max-avaliacoes 2000 --semente 42
+```
+
+Execução padrão, incluindo medição separada da memória:
+
+```powershell
+py executar_genetico_real.py --medir-memoria
+```
+
+Padrões: 50 indivíduos, 50 coordenadas em `[-5.12, 5.12]`, torneio de 3, 2 elites, SBX com eta=1 em todos os pares selecionados, mutação em 1% dos descendentes, passo gaussiano de 0,01 vezes a largura do domínio, até 1.000 gerações e até 10.000 avaliações. Tolerância no valor objetivo: `1e-6`, em relação ao mínimo conhecido zero. Esses parâmetros iniciais não foram demonstrados como os melhores.
+
+`--populacao`, `--geracoes`, `--max-avaliacoes`, `--torneio`, `--elites`, `--mutacao`, `--passo-mutacao`, `--tolerancia`, `--semente` e `--saida` são configuráveis. `--sem-parada-por-alvo` desativa a parada por tolerância. O domínio e eta=1 permanecem fixos para preservar o protocolo e o enunciado.
+
+O tempo vem de uma execução sem rastreamento de memória. Com `--medir-memoria`, outra execução com a mesma semente mede o pico de alocações Python usando `tracemalloc`, sem armazenar o histórico. O resultado da repetição é conferido contra o primeiro. Isso não mede a memória total do processo, e as duas execuções não são somadas como uma rodada com orçamento dobrado. A comparação futura com LRS deverá aplicar a mesma política aos dois métodos.
+
+Cada chamada cria uma pasta exclusiva em `resultados/genetico_real/`, com:
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| rodadas.csv | Registro no contrato comum, vetor de 50 posições e configuração |
+| historico.csv | Valores da população e melhores acumulados por geração e avaliações |
+| resultado.json | Solução, histórico, ambiente, hashes do código, erro no objetivo e distância ao vetor ótimo |
+
+A memória, quando solicitada, também é registrada no JSON e na configuração do CSV. O erro no valor objetivo e a distância euclidiana até o vetor zero são métricas diferentes.
+
+Validação em Python 3.12.16: **78 testes aprovados**, sendo 27 novos do bloco real. Na execução curta acima: valor inicial 764.560608, final 549.561184, 50 gerações e 1430 avaliações. Na padrão: valor inicial 764.560608, final 253.674210, 207 gerações e 9986 avaliações, parada por orçamento. O saldo de 14 avaliações não comporta outra geração de 48 filhos. Nenhuma dessas duas execuções atingiu a tolerância.
+
+Esses resultados são verificações de funcionamento de uma semente, não a bateria comparativa nem evidência suficiente para escolher o melhor tamanho de população.
+
+## Comparar tamanhos de população em 50 dimensões
+
+A bateria implementada em `executar_experimentos_50d.py` compara somente configurações do genético real. O LRS não é substituído nem simulado: sua integração depende da implementação da Pessoa 1, ainda não encontrada nos repositórios consultados em 05/12/2026. Essa limitação também aparece no protocolo e nos resultados gerados.
+
+Primeiro, confira a suíte completa e o fluxo curto:
+
+```powershell
+py -m unittest discover -s tests -v
+py executar_experimentos_50d.py --populacoes 10 20 30 --rodadas 3 --geracoes 20 --max-avaliacoes 600 --medir-memoria
+```
+
+Depois, execute a bateria padrão:
+
+```powershell
+py executar_experimentos_50d.py --medir-memoria
+```
+
+São 30 sementes (42 a 71) para cada população (30, 50 e 100), totalizando 90 execuções de otimização. Com a opção de memória, há também 90 repetições instrumentadas. Cada execução tem teto de 10.000 avaliações e 1.000 gerações; as demais configurações são as mesmas do executor individual. O terminal mostra o progresso por rodada.
+
+`--populacoes`, `--rodadas`, `--semente`, `--max-avaliacoes`, `--geracoes`, `--torneio`, `--elites`, `--mutacao`, `--passo-mutacao`, `--tolerancia`, `--sem-parada-por-alvo`, `--passo-curva`, `--medir-memoria` e `--saida` são opções disponíveis. Sem `--medir-memoria`, a memória é registrada como não medida, nunca como zero.
+
+Cada chamada salva uma pasta exclusiva em `resultados/populacoes_50d/`. O teste curto e a bateria padrão ficam separados.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| protocolo.json | Configurações, sementes, domínio, fórmula, hashes e indicação de ausência do LRS |
+| rodadas.csv | Todas as rodadas no contrato comum |
+| historicos.csv | Evolução por população, semente, geração e avaliações |
+| curvas_avaliacoes.csv | Médias, medianas e extremos numa grade comum de avaliações |
+| pares.csv | Diferença por semente em relação à menor população |
+| resumo.json, resumo.csv e resumo.md | Qualidade, dispersão, tolerância, avaliações, tempo e memória |
+| populacao_N/semente_.../ | Solução completa e arquivos individuais de cada execução |
+
+Os arquivos de curvas ainda são dados para os gráficos, não figuras finais. Usam o último valor conhecido de uma geração completa, sem antecipar a melhoria da geração seguinte. Os resumos só aparecem ao completar a bateria; uma interrupção preserva as saídas já escritas, mas não constitui um experimento completo.
+
+A suíte agora contém **89 testes**: os 78 anteriores e 11 testes de validação da bateria, estatísticas, pareamento, curvas por avaliações e exportação. Nenhum teste ou resultado é apresentado como validação de um LRS ainda ausente.
+
+Validação local da bateria padrão, Python 3.12.16: 90 rodadas concluídas e conferidas. Objetivos medianos: N=30 → 317.233215; N=50 → 271.968472; N=100 → 260.850616. Nenhuma rodada atingiu a tolerância de 1e-6; todas pararam por orçamento. Tempos e memória dependem do ambiente. A tabela completa e as limitações estão em `docs/DECISOES_EXPERIMENTAIS_PESSOA2.md`.
