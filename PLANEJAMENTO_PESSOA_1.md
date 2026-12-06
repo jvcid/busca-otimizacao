@@ -27,10 +27,24 @@ Parte da [base compartilhada](PLANEJAMENTO.md#etapa-1--base-compartilhada).
 
 **Modelo** `gpt-6.2-sol`, esforço médio. Depende da etapa 1.
 
-- [ ] Implemente Hill Climbing, LRS e GRS com função, caixa e sentido configuráveis. Valide candidatos contra a caixa e use até 1.000 iterações por rodada, com parada antecipada configurável por estagnação.
-- [ ] Hill Climbing começa no vetor de limites inferiores. Restrinja cada componente do deslocamento a `ε`, com 0,1 como referência, e documente vizinhança e desempate. LRS parte de sorteio uniforme na caixa e usa perturbação gaussiana com `0 < σ < 1`. GRS amostra uniformemente toda a caixa. Confira no material de aula a menção a `σ` no GRS.
-- [ ] Execute 100 rodadas para cada uma das 18 combinações, totalizando 1.800 rodadas-base. Faça as varreduras de `ε` e `σ` separadamente. Relate o menor valor testado que atingiu a referência dentro da tolerância, a taxa de sucesso e os casos em que nenhum valor atingiu o alvo. Calcule a moda do valor objetivo com precisão declarada e registre empates.
-- [ ] **Aceite** Os testes cobrem início, caixa, sentido, reprodutibilidade, paradas, moda e empates. As saídas contêm as 18 combinações, os 1.800 registros, varreduras e tabela de modas por problema e método.
+- [x] Implemente Hill Climbing, LRS e GRS com função, caixa e sentido configuráveis. Valide candidatos contra a caixa e use até 1.000 iterações por rodada, com parada antecipada configurável por estagnação.
+- [x] Hill Climbing começa no vetor de limites inferiores. Restrinja cada componente do deslocamento a `ε`, com 0,1 como referência, e documente vizinhança e desempate. LRS parte de sorteio uniforme na caixa e usa perturbação gaussiana com `0 < σ < 1`. GRS amostra uniformemente toda a caixa. Confira no material de aula a menção a `σ` no GRS.
+- [x] Execute 100 rodadas para cada uma das 18 combinações, totalizando 1.800 rodadas-base. Faça as varreduras de `ε` e `σ` separadamente. Relate o menor valor testado que atingiu a referência dentro da tolerância, a taxa de sucesso e os casos em que nenhum valor atingiu o alvo. Calcule a moda do valor objetivo com precisão declarada e registre empates.
+- [x] **Aceite** Os testes cobrem início, caixa, sentido, reprodutibilidade, paradas, moda e empates. As saídas contêm as 18 combinações, os 1.800 registros, varreduras e tabela de modas por problema e método.
+
+**Operadores.** O Hill Climbing sorteia cada coordenada uniformemente na interseção de `[xᵢ − ε, xᵢ + ε]` com a caixa. A partir dos limites inferiores, aceita a primeira melhora estrita em até 10 vizinhos por iteração, conforme o procedimento dos slides 18–19. O LRS parte de um sorteio uniforme e soma ruído `N(0, σ²)` independente a cada coordenada, ajustando violações ao extremo mais próximo, conforme os slides 29 e 31. O GRS sorteia uniformemente em toda a caixa a cada avaliação, conforme os slides 40–41. A menção a `σ` para GRS na página 2 do enunciado diverge da definição dos slides de `IA_Busca_Otimizacao.pdf`. Os três métodos preservam o ponto atual em empates. Cada chamada à função objetivo conta como uma avaliação, incluindo o ponto inicial. O Hill Climbing pode usar mais avaliações por iteração.
+
+**Protocolo.** Cada configuração usa as sementes 42 a 141, teto de 1.000 iterações e parada após 200 iterações consecutivas sem melhora. A base usa `ε = 0.1` e `σ = 0.1`. A varredura usa `0.01`, `0.025`, `0.05`, `0.1`, `0.2` e `0.4` para ambos, além de `0.8` para `σ`. Sucesso exige diferença absoluta de até `0.0001` em relação à referência. O menor parâmetro é o menor valor testado com pelo menos um sucesso. A moda agrupa os valores finais em 4 casas decimais, conserva todos os empates e sinaliza quando nenhum valor arredondado se repete. O tempo mede inicialização e busca, com a exportação fora da medição.
+
+**Validação no Python 3.15.0.** Os 65 testes passaram. Duas execuções curtas com a semente inicial 42 reproduziram as 192 rodadas e os resumos, com variação no tempo medido. A bateria completa gerou 1.800 rodadas-base, 3.600 rodadas de `ε` e 4.200 de `σ`. A conferência recalculou os valores objetivos a partir das soluções, as taxas de sucesso, as modas e os menores parâmetros.
+
+```powershell
+python -m unittest discover -s tests
+python -m busca_otimizacao.experimentos_continua --rodadas 2 --max-iteracoes 25 --semente 42 --saida "$env:TEMP\busca-etapa2-verificacao"
+python -m busca_otimizacao.experimentos_continua
+```
+
+**Evidências.** [Bateria completa](resultados/continua/20261206T135422_745552Z), com [modas e sucessos da base](resultados/continua/20261206T135422_745552Z/modas.csv) e [menores parâmetros por função](resultados/continua/20261206T135422_745552Z/menores_parametros.csv). Nenhum parâmetro testado atingiu a referência de F3 ou F4. A consolidação da metodologia e dos resultados no relatório fica para a etapa 6.
 
 ## Etapa 3 — Têmpera Simulada para oito rainhas
 

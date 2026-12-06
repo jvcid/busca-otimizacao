@@ -1,7 +1,10 @@
+import json
 import math
 import unittest
+from random import Random
 
-from busca_otimizacao.continua import PROBLEMAS
+from busca_otimizacao.continua import PROBLEMAS, grs, hill_climbing, lrs
+from busca_otimizacao.experimentos_continua import resumir_valores
 
 
 class TestFuncoesContinuas(unittest.TestCase):
@@ -66,6 +69,143 @@ class TestFuncoesContinuas(unittest.TestCase):
                     self.assertLess(referencia, comparacao)
                 else:
                     self.assertGreater(referencia, comparacao)
+
+
+class TestBuscaContinua(unittest.TestCase):
+    def test_hill_climbing_parte_do_limite_inferior_e_respeita_epsilon(self):
+        pontos = []
+
+        def funcao(ponto):
+            pontos.append(ponto)
+            return sum(ponto)
+
+        limites = ((-1, 1), (-3, -2.9))
+        resultado = hill_climbing(funcao, limites, "maximizar", semente=42, epsilon=0.1, max_iteracoes=5)
+        self.assertEqual(pontos[0], (-1, -3))
+        melhor = pontos[0]
+        melhorias = 0
+        for candidato in pontos[1:]:
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(melhor, candidato)), 0.1 + 1e-12)
+            self.assertTrue(all(a <= x <= b for x, (a, b) in zip(candidato, limites)))
+            if sum(candidato) > sum(melhor):
+                melhor = candidato
+                melhorias += 1
+        self.assertEqual(resultado.solucao, melhor)
+        self.assertEqual(melhorias, resultado.iteracoes)
+        self.assertGreater(resultado.avaliacoes, 1 + melhorias)
+
+    def test_lrs_usa_sorteio_uniforme_e_recorta_perturbacao_gaussiana(self):
+        limites = ((-0.01, 0.01), (1, 1.01), (-0.5, 0.5))
+        pontos = []
+
+        def funcao(ponto):
+            pontos.append(ponto)
+            return sum(ponto)
+
+        resultado = lrs(funcao, limites, "minimizar", semente=42, sigma=0.9, max_iteracoes=1)
+        rng = Random(42)
+        inicio = tuple(rng.uniform(a, b) for a, b in limites)
+        bruto = tuple(rng.gauss(x, 0.9) for x in inicio)
+        candidato = tuple(min(b, max(a, x)) for x, (a, b) in zip(bruto, limites))
+        self.assertNotEqual(bruto, candidato)
+        self.assertEqual(pontos, [inicio, candidato])
+        self.assertEqual(resultado.valor_objetivo, min(map(sum, pontos)))
+
+    def test_grs_sorteia_candidatos_independentes_da_melhor_solucao(self):
+        rng = Random(42)
+        amostras = [(rng.uniform(-3, 1), rng.uniform(0, 5)) for _ in range(6)]
+        for sentido, escolher in (("minimizar", min), ("maximizar", max)):
+            with self.subTest(sentido=sentido):
+                pontos = []
+
+                def funcao(ponto):
+                    pontos.append(ponto)
+                    return sum(ponto)
+
+                resultado = grs(funcao, ((-3, 1), (0, 5)), sentido, semente=42, max_iteracoes=5)
+                self.assertEqual(pontos, amostras)
+                self.assertEqual(resultado.solucao, escolher(amostras, key=sum))
+
+    def test_metodos_respeitam_sentido_e_reproduzem_execucao_com_mesma_semente(self):
+        for buscar in (hill_climbing, lrs, grs):
+            for sentido, escolher in (("minimizar", min), ("maximizar", max)):
+                with self.subTest(metodo=buscar.__name__, sentido=sentido):
+                    valores = []
+
+                    def funcao(ponto):
+                        valor = sum(ponto)
+                        valores.append(valor)
+                        return valor
+
+                    opcoes = {"semente": 42, "max_iteracoes": 20}
+                    resultado = buscar(funcao, ((-1, 1),), sentido, **opcoes)
+                    self.assertEqual(resultado.valor_objetivo, escolher(valores))
+                    self.assertEqual(resultado.avaliacoes, len(valores))
+                    self.assertEqual(resultado, buscar(sum, ((-1, 1),), sentido, **opcoes))
+
+    def test_empates_preservam_inicio_e_contam_para_estagnacao(self):
+        for buscar, avaliacoes_por_iteracao in ((hill_climbing, 10), (lrs, 1), (grs, 1)):
+            with self.subTest(metodo=buscar.__name__):
+                opcoes = {"semente": 42, "estagnacao": 3}
+                inicio = buscar(lambda _: 1, ((-1, 1),), "minimizar", max_iteracoes=0, **opcoes)
+                resultado = buscar(lambda _: 1, ((-1, 1),), "minimizar", max_iteracoes=5, **opcoes)
+                self.assertEqual(inicio.motivo_parada, "max_iteracoes")
+                self.assertEqual(inicio.avaliacoes, 1)
+                self.assertEqual(resultado.solucao, inicio.solucao)
+                self.assertEqual(resultado.motivo_parada, "estagnacao")
+                self.assertEqual(resultado.iteracoes, 3)
+                self.assertEqual(resultado.avaliacoes, 1 + 3 * avaliacoes_por_iteracao)
+
+    def test_lrs_conta_avaliacao_inicial_no_orcamento(self):
+        for orcamento, teto, avaliacoes, motivo in (
+            (1, None, 1, "max_avaliacoes"),
+            (7, 15, 7, "max_avaliacoes"),
+            (7, 2, 3, "max_iteracoes"),
+        ):
+            with self.subTest(orcamento=orcamento, teto=teto):
+                resultado = lrs(
+                    sum, ((-1, 1),) * 3, "minimizar", semente=42,
+                    max_avaliacoes=orcamento, max_iteracoes=teto,
+                )
+                self.assertEqual(resultado.avaliacoes, avaliacoes)
+                self.assertEqual(resultado.iteracoes, avaliacoes - 1)
+                self.assertEqual(resultado.motivo_parada, motivo)
+
+    def test_melhoria_reinicia_contagem_de_estagnacao(self):
+        valores = iter([0, 0, 1, 1, 2, 2, 2])
+        resultado = grs(lambda _: next(valores), ((0, 1),), "maximizar", semente=42, estagnacao=2)
+        self.assertEqual(resultado.iteracoes, 6)
+        self.assertEqual(resultado.valor_objetivo, 2)
+        self.assertEqual(resultado.motivo_parada, "estagnacao")
+
+    def test_rejeita_configuracoes_invalidas(self):
+        for limites in ((), ((2, 1),), ((0, math.inf),), ((math.nan, 0),)):
+            with self.subTest(limites=limites), self.assertRaisesRegex(ValueError, "caixa"):
+                grs(sum, limites, "minimizar", semente=42)
+        with self.assertRaisesRegex(ValueError, "epsilon"):
+            hill_climbing(sum, ((-1, 1),), "minimizar", semente=42, epsilon=0)
+        with self.assertRaisesRegex(ValueError, "sigma"):
+            lrs(sum, ((-1, 1),), "minimizar", semente=42, sigma=1)
+        with self.assertRaisesRegex(ValueError, "max_avaliacoes"):
+            lrs(sum, ((-1, 1),), "minimizar", semente=42, max_avaliacoes=0)
+
+
+class TestResumoBuscaContinua(unittest.TestCase):
+    def test_moda_com_empate_e_sucesso_usa_valor_bruto(self):
+        resumo = resumir_valores([0.00006, 0.00014, 1.00002, 1.00004, 2.0], 0.0)
+        self.assertEqual(json.loads(resumo["modas"]), [0.0001, 1.0])
+        self.assertEqual(resumo["frequencia_moda"], 2)
+        self.assertEqual(resumo["estado_moda"], "empate")
+        self.assertEqual(resumo["sucessos"], 1)
+        self.assertEqual(resumo["falhas"], 4)
+        self.assertEqual(resumo["taxa_sucesso"], 0.2)
+
+    def test_moda_unica_e_ausencia_de_repeticao(self):
+        self.assertEqual(resumir_valores([1, 1, 2], 0)["estado_moda"], "unica")
+        resumo = resumir_valores([1, 2, 3], 0)
+        self.assertEqual(resumo["estado_moda"], "sem_repeticao")
+        self.assertEqual(resumo["frequencia_moda"], 1)
+        self.assertEqual(json.loads(resumo["modas"]), [1, 2, 3])
 
 
 if __name__ == "__main__":
