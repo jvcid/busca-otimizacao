@@ -1,11 +1,14 @@
-"""Funções objetivo e problemas de busca contínua da AV3."""
+"""Funções objetivo e algoritmos de busca contínua da AV3."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import cos, e, exp, expm1, pi, sin, sqrt, tau
+from math import cos, e, exp, expm1, isfinite, pi, sin, sqrt, tau
+from random import Random
 from typing import Literal
 
 Ponto = tuple[float, float]
+Vetor = tuple[float, ...]
+Sentido = Literal["minimizar", "maximizar"]
 TOLERANCIA_OBJETIVO = 1e-4
 
 
@@ -14,7 +17,7 @@ class ProblemaContinuo:
     nome: str
     _funcao: Callable[[float, float], float]
     limites: tuple[Ponto, Ponto]
-    sentido: Literal["minimizar", "maximizar"]
+    sentido: Sentido
     ponto_referencia: Ponto
     valor_referencia: float
 
@@ -22,10 +25,7 @@ class ProblemaContinuo:
         """Avalia um vetor de duas coordenadas dentro dos limites inclusivos."""
         if len(ponto) != 2:
             raise ValueError("O ponto deve ter duas coordenadas.")
-        if not all(
-            inferior <= valor <= superior
-            for valor, (inferior, superior) in zip(ponto, self.limites)
-        ):
+        if not _na_caixa(ponto, self.limites):
             raise ValueError(f"Ponto fora do domínio de {self.nome}: {ponto}.")
         return self._funcao(*ponto)
 
@@ -82,3 +82,166 @@ PROBLEMAS = {
         "maximizar", (2.627409460265, 2.627409460265), 6.252410380629,
     ),
 }
+
+
+@dataclass(frozen=True)
+class ResultadoBusca:
+    solucao: Vetor
+    valor_objetivo: float
+    iteracoes: int
+    avaliacoes: int
+    motivo_parada: Literal["max_iteracoes", "max_avaliacoes", "estagnacao"]
+
+
+def hill_climbing(
+    funcao: Callable[[Vetor], float],
+    limites: Sequence[Ponto],
+    sentido: Sentido,
+    *,
+    semente: int,
+    epsilon: float = 0.1,
+    vizinhos_por_iteracao: int = 10,
+    max_iteracoes: int = 1000,
+    estagnacao: int | None = None,
+) -> ResultadoBusca:
+    """Parte dos limites inferiores e aceita o primeiro vizinho que melhora."""
+    if not isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("epsilon deve ser finito e positivo.")
+    if not isinstance(vizinhos_por_iteracao, int) or vizinhos_por_iteracao < 1:
+        raise ValueError("vizinhos_por_iteracao deve ser um inteiro positivo.")
+    return _buscar(
+        funcao, limites, sentido, "hill_climbing", semente, max_iteracoes, estagnacao,
+        passo=epsilon, tentativas_por_iteracao=vizinhos_por_iteracao,
+    )
+
+
+def lrs(
+    funcao: Callable[[Vetor], float],
+    limites: Sequence[Ponto],
+    sentido: Sentido,
+    *,
+    semente: int,
+    sigma: float = 0.1,
+    max_avaliacoes: int | None = None,
+    max_iteracoes: int | None = None,
+    estagnacao: int | None = None,
+) -> ResultadoBusca:
+    """Perturba o melhor vetor com ruído gaussiano em cada coordenada.
+
+    O orçamento conta a avaliação inicial. Sem teto de iterações explícito,
+    usa o orçamento informado ou 1.000 iterações quando não houver orçamento.
+    """
+    if not 0 < sigma < 1:
+        raise ValueError("sigma deve satisfazer 0 < sigma < 1.")
+    if max_avaliacoes is not None and (
+        not isinstance(max_avaliacoes, int) or max_avaliacoes < 1
+    ):
+        raise ValueError("max_avaliacoes deve ser um inteiro positivo.")
+    if max_iteracoes is None:
+        max_iteracoes = 1000 if max_avaliacoes is None else max_avaliacoes - 1
+    return _buscar(
+        funcao, limites, sentido, "lrs", semente, max_iteracoes, estagnacao,
+        passo=sigma, max_avaliacoes=max_avaliacoes,
+    )
+
+
+def grs(
+    funcao: Callable[[Vetor], float],
+    limites: Sequence[Ponto],
+    sentido: Sentido,
+    *,
+    semente: int,
+    max_iteracoes: int = 1000,
+    estagnacao: int | None = None,
+) -> ResultadoBusca:
+    """Sorteia o vetor inicial e todos os candidatos uniformemente na caixa."""
+    return _buscar(funcao, limites, sentido, "grs", semente, max_iteracoes, estagnacao)
+
+
+def _na_caixa(ponto: Sequence[float], limites: Sequence[Ponto]) -> bool:
+    return all(inferior <= valor <= superior for valor, (inferior, superior) in zip(ponto, limites))
+
+
+def _sortear_uniforme(rng: Random, limites: Sequence[Ponto]) -> Vetor:
+    return tuple(rng.uniform(inferior, superior) for inferior, superior in limites)
+
+
+def _gerar_candidato(rng: Random, metodo: str, melhor: Vetor, limites: Sequence[Ponto], passo: float) -> Vetor:
+    if metodo == "hill_climbing":
+        return tuple(
+            rng.uniform(max(inferior, valor - passo), min(superior, valor + passo))
+            for valor, (inferior, superior) in zip(melhor, limites)
+        )
+    if metodo == "lrs":
+        return tuple(
+            min(superior, max(inferior, rng.gauss(valor, passo)))
+            for valor, (inferior, superior) in zip(melhor, limites)
+        )
+    return _sortear_uniforme(rng, limites)
+
+
+def _buscar(
+    funcao: Callable[[Vetor], float],
+    limites: Sequence[Ponto],
+    sentido: Sentido,
+    metodo: str,
+    semente: int,
+    max_iteracoes: int,
+    estagnacao: int | None,
+    *,
+    passo: float = 0,
+    tentativas_por_iteracao: int = 1,
+    max_avaliacoes: int | None = None,
+) -> ResultadoBusca:
+    if not limites or any(
+        not (inferior <= superior and isfinite(superior - inferior))
+        for inferior, superior in limites
+    ):
+        raise ValueError("Informe uma caixa com intervalos ordenados e amplitude finita.")
+    if sentido not in ("minimizar", "maximizar"):
+        raise ValueError("sentido deve ser 'minimizar' ou 'maximizar'.")
+    if not isinstance(max_iteracoes, int) or max_iteracoes < 0:
+        raise ValueError("max_iteracoes deve ser um inteiro não negativo.")
+    if estagnacao is not None and (not isinstance(estagnacao, int) or estagnacao < 1):
+        raise ValueError("estagnacao deve ser um inteiro positivo ou None.")
+
+    def avaliar(ponto: Vetor) -> float:
+        if not _na_caixa(ponto, limites):
+            raise ValueError(f"Candidato fora da caixa: {ponto}.")
+        valor = funcao(ponto)
+        if not isfinite(valor):
+            raise ValueError("A função objetivo deve retornar um valor finito.")
+        return valor
+
+    rng = Random(semente)
+    melhor = tuple(inferior for inferior, _ in limites) if metodo == "hill_climbing" else _sortear_uniforme(rng, limites)
+    melhor_valor = avaliar(melhor)
+    fator = 1 if sentido == "maximizar" else -1
+    avaliacoes = 1
+    iteracoes = 0
+    sem_melhora = 0
+
+    while True:
+        if max_avaliacoes is not None and avaliacoes >= max_avaliacoes:
+            motivo = "max_avaliacoes"
+            break
+        if iteracoes >= max_iteracoes:
+            motivo = "max_iteracoes"
+            break
+        if estagnacao is not None and sem_melhora >= estagnacao:
+            motivo = "estagnacao"
+            break
+
+        iteracoes += 1
+        for _ in range(tentativas_por_iteracao):
+            candidato = _gerar_candidato(rng, metodo, melhor, limites, passo)
+            valor = avaliar(candidato)
+            avaliacoes += 1
+            if fator * valor > fator * melhor_valor:
+                melhor, melhor_valor = candidato, valor
+                sem_melhora = 0
+                break
+        else:
+            sem_melhora += 1
+
+    return ResultadoBusca(melhor, melhor_valor, iteracoes, avaliacoes, motivo)

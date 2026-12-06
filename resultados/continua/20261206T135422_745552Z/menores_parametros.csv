@@ -1,0 +1,13 @@
+problema,metodo,parametro,menor_valor,sucessos,rodadas_por_valor,taxa_sucesso,estado
+F1,hill_climbing,epsilon,0.4,74,100,0.74,alvo_atingido
+F1,lrs,sigma,0.01,1,100,0.01,alvo_atingido
+F2,hill_climbing,epsilon,,0,100,0,alvo_nao_atingido
+F2,lrs,sigma,0.01,54,100,0.54,alvo_atingido
+F3,hill_climbing,epsilon,,0,100,0,alvo_nao_atingido
+F3,lrs,sigma,,0,100,0,alvo_nao_atingido
+F4,hill_climbing,epsilon,,0,100,0,alvo_nao_atingido
+F4,lrs,sigma,,0,100,0,alvo_nao_atingido
+F5,hill_climbing,epsilon,,0,100,0,alvo_nao_atingido
+F5,lrs,sigma,0.01,10,100,0.1,alvo_atingido
+F6,hill_climbing,epsilon,,0,100,0,alvo_nao_atingido
+F6,lrs,sigma,0.01,1,100,0.01,alvo_atingido
