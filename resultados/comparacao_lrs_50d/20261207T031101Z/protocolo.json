@@ -1,0 +1,80 @@
+{
+  "experimento": "comparacao_lrs_genetico_50d",
+  "dimensoes": 50,
+  "funcao": "sum(x_i**2 + 10*(1-cos(pi*x_i)))",
+  "otimo_referencia": 0.0,
+  "limites": [
+    -5.12,
+    5.12
+  ],
+  "sementes": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "populacoes_geneticas": [
+    30,
+    50,
+    100
+  ],
+  "configuracao_genetico": {
+    "tamanho_populacao": 30,
+    "max_geracoes": 1000,
+    "max_avaliacoes": 10000,
+    "tamanho_torneio": 3,
+    "quantidade_elites": 2,
+    "eta_sbx": 1.0,
+    "probabilidade_mutacao": 0.01,
+    "passo_mutacao": 0.01,
+    "tolerancia_objetivo": 1e-06,
+    "semente": 42
+  },
+  "configuracao_lrs": {
+    "sigma": 0.1,
+    "max_avaliacoes": 10000,
+    "max_iteracoes": 9999,
+    "estagnacao": null
+  },
+  "orcamento_avaliacoes": 10000,
+  "tolerancia_sucesso": 1e-06,
+  "passo_curva": 100,
+  "ambiente": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processador": ""
+  },
+  "medicao_tempo": "Busca com histórico ativado, exportação e resumo fora da medição.",
+  "medicao_memoria": "Execução separada sem histórico com tracemalloc, pico de alocação Python.",
+  "hashes_sha256": {
+    "busca_otimizacao/continua.py": "6707f6fbcb1a21a258ac7c517bce97e505a94681ad20caec1daad6df21405d8e",
+    "busca_otimizacao/comparacao_50d.py": "03a10b5ad3aa372aa040d2026c7c607804ee800bcc35157310af035e3acb2200",
+    "/workspace/scratch/f281f6c2b1aa/integrado/executar_comparacao_lrs_50d.py": "aace1fb1e74aac736cb12e149f5d3e771799e2d1e95bd9ef891ac6d897b70bf7"
+  }
+}

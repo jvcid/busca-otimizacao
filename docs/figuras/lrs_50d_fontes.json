@@ -1,0 +1,12 @@
+{
+  "bateria": "resultados/comparacao_lrs_50d/20261207T031101Z",
+  "hashes_sha256": {
+    "rodadas.csv": "1df43e9f0adde2663dbae6593f14db1caf3129ff4b85c90500e13d2354c901f5",
+    "curvas_avaliacoes.csv": "9c64a9c31375d33e0b8ea56ffc8a5c669f2268a0741f524958cf93a3d0e8a3ad",
+    "protocolo.json": "845497c7d1c32d61124864dc6d6a2ab2572e7ccc2bfdf715327d08fd645d7d86"
+  },
+  "figuras": [
+    "lrs_50d_qualidade",
+    "lrs_50d_convergencia"
+  ]
+}
