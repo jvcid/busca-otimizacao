@@ -1,0 +1,10 @@
+{
+  "tentativas": 427,
+  "solucoes_distintas": 92,
+  "duplicatas": 300,
+  "tentativas_sem_otimo": 35,
+  "iteracoes": 350979,
+  "avaliacoes": 351406,
+  "tempo_busca_s": 0.4587642000028609,
+  "motivo_parada": "todas_solucoes"
+}
