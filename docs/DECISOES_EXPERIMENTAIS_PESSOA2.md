@@ -172,3 +172,14 @@ Todas as rodadas terminaram por orçamento. Nenhuma atingiu a tolerância de 1e-
 Foram conferidas as 90 soluções de 50 coordenadas: caixa, custo recalculado, contagem de avaliações, semente, protocolo e memória medida. Também foram conferidos os 300 pontos agregados da grade de avaliações contra os históricos de cada rodada. A suíte completa passou em 89 testes.
 
 Reproduzir com o mesmo comando no ambiente do integrante e preservar a pasta completa de resultados. Os CSVs de curva são insumos para figuras posteriores; ainda faltam os gráficos finais e a integração com o LRS.
+
+
+## Consolidação das baterias do integrante — 06/12/2026
+
+As figuras em `figuras/` e o texto `RELATORIO_PESSOA2.md` usam exclusivamente resultados do Windows, Python 3.15.2. A bateria do caixeiro contém 60 rodadas comparativas e 20 de piloto. A de 50 dimensões contém 90 rodadas, com 30 por população, e protocolo `caa68e8488c3bb3b3eb0617c8ae3f69775bf77fe196dc78d203165f568af6591`. Os quatro hashes de código desse protocolo coincidem com a implementação publicada. As referências anteriores à validação Linux permanecem como histórico de desenvolvimento, não como fonte das tabelas finais do integrante.
+
+No caixeiro, Ne=0 obteve 22/30 sucessos e Ne=2, 13/30. As modas para Ne=0 são 65, 75, 89 e 95, frequência 2; Ne=2 não apresentou repetição de gerações entre os sucessos. A melhor rota da comparação custa 6700,009089, Ne=0, semente 43; não confundir com o melhor custo do piloto ou com o ótimo desconhecido.
+
+Em 50 dimensões, as medianas de N=30/50/100 foram 317,233215; 271,968472; 260,850616. Tempos médios no Windows: 0,519928; 0,563288; 0,628578 s. Picos médios Python: 105,53; 172,57; 340,07 KiB. Nenhuma rodada atingiu 1e-6. N=50 é uma escolha de compromisso entre as configurações testadas: objetivo mediano 4,26% maior que N=100, com 49,25% menos pico médio Python e 10,39% menos tempo médio. Não é uma escolha universal ou uma conclusão contra LRS, ainda não integrado.
+
+O gráfico de convergência usa último valor conhecido em grade de avaliações, mediana e quartis 25–75%. Valores são mantidos após a parada apenas para alinhamento. Essas faixas são dispersão, não intervalos de confiança. Cada manifesto de figuras registra hashes dos arquivos utilizados, protocolo e valores agregados. As interpretações são descritivas, sem alegar significância estatística.

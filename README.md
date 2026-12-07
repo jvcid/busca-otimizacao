@@ -4,9 +4,9 @@ Trabalho AV3 de Inteligência Artificial. Organização conforme `PLANEJAMENTO.m
 
 ## Estado atual da Pessoa 2
 
-Implementados: leitura validada do CSV, distâncias 3D, matriz simétrica, validação de permutações, população inicial, torneio, recombinação de dois cortes, mutação por troca, elitismo opcional, evolução, paradas e exportação de uma rodada.
+Implementados e validados: caixeiro-viajante 3D, comparação de elitismo, genético real de 50 variáveis e comparação entre populações 30, 50 e 100. A suíte possui 89 testes. As baterias completas do integrante foram conferidas, e os gráficos e a contribuição da Pessoa 2 ao relatório estão em `docs/`. A comparação com LRS e a consolidação dos blocos da Pessoa 1 permanecem pendentes.
 
-Disponível também o executor de piloto e comparação de elitismo, com alvo experimental fixado antes da comparação, sementes separadas, moda, sucessos e falhas. Pendentes: consolidar a interpretação da bateria, preparar figuras, reproduzir a comparação entre populações, integrar o LRS na comparação entre métodos e escrever o relatório final. O núcleo do genético real e seu executor individual já estão implementados e testados. O núcleo do caixeiro e a bateria completa foram validados e reproduzidos pelo integrante; figuras e redação final permanecem pendentes. A integração das funções e rainhas da Pessoa 1 continua independente.
+O executor de elitismo registra piloto independente, alvo experimental, sementes separadas, modas, sucessos e falhas. As análises das baterias completas e as figuras da Pessoa 2 estão concluídas. Restam integrar o LRS, realizar a revisão cruzada e consolidar o relatório da dupla no modelo solicitado pelo professor.
 
 ## Ambiente
 
@@ -180,8 +180,30 @@ Cada chamada salva uma pasta exclusiva em `resultados/populacoes_50d/`. O teste 
 | resumo.json, resumo.csv e resumo.md | Qualidade, dispersão, tolerância, avaliações, tempo e memória |
 | populacao_N/semente_.../ | Solução completa e arquivos individuais de cada execução |
 
-Os arquivos de curvas ainda são dados para os gráficos, não figuras finais. Usam o último valor conhecido de uma geração completa, sem antecipar a melhoria da geração seguinte. Os resumos só aparecem ao completar a bateria; uma interrupção preserva as saídas já escritas, mas não constitui um experimento completo.
+Os arquivos CSV de curvas são dados tabulares; as figuras correspondentes são produzidas por `gerar_graficos.py`. Usam o último valor conhecido de uma geração completa, sem antecipar a melhoria da geração seguinte. Os resumos só aparecem ao completar a bateria; uma interrupção preserva as saídas já escritas, mas não constitui um experimento completo.
 
 A suíte agora contém **89 testes**: os 78 anteriores e 11 testes de validação da bateria, estatísticas, pareamento, curvas por avaliações e exportação. Nenhum teste ou resultado é apresentado como validação de um LRS ainda ausente.
 
 Validação local da bateria padrão, Python 3.12.16: 90 rodadas concluídas e conferidas. Objetivos medianos: N=30 → 317.233215; N=50 → 271.968472; N=100 → 260.850616. Nenhuma rodada atingiu a tolerância de 1e-6; todas pararam por orçamento. Tempos e memória dependem do ambiente. A tabela completa e as limitações estão em `docs/DECISOES_EXPERIMENTAIS_PESSOA2.md`.
+
+
+## Gráficos e contribuição ao relatório
+
+Os algoritmos e os testes usam a biblioteca padrão. Para gerar as figuras, instale a dependência de visualização:
+
+```powershell
+py -m pip install -r requirements-graficos.txt
+py gerar_graficos.py --caixeiro resultados/elitismo/20261205T192011_747210Z --populacoes resultados/populacoes_50d/20261206T152721_759669Z
+```
+
+A bateria completa de 50 dimensões acompanha o repositório em `resultados/populacoes_50d_20261206T152721_759669Z.zip`. Se a pasta original ainda não estiver presente após clonar, extraia uma vez no PowerShell:
+
+```powershell
+Expand-Archive resultados/populacoes_50d_20261206T152721_759669Z.zip -DestinationPath resultados
+```
+
+O gerador lê os resultados existentes; não executa novamente as baterias. Produz nove figuras em PNG e SVG em `docs/figuras/`, além de manifestos com hashes das fontes e os valores das curvas. Recusa baterias incompletas, sementes duplicadas, protocolos ou ambientes divergentes e históricos inconsistentes. Os gráficos de memória usam KiB e descrevem alocações Python rastreadas, não RSS.
+
+A contribuição escrita está em `docs/RELATORIO_PESSOA2.md`, `docs/Relatorio_Pessoa2.docx` e `docs/Relatorio_Pessoa2.pdf`. A redação explica o alvo experimental do caixeiro, o domínio adotado em 50 dimensões, as medições do Windows, a recomendação de N=50 como compromisso e as limitações. Falta incorporar a comparação com o LRS e os blocos da Pessoa 1 ao relatório conjunto, além de ajustar o documento ao modelo acadêmico indicado quando ele estiver disponível.
+
+As figuras e tabelas usam apenas as baterias completas do Windows, Python 3.15.2: elitismo de 05/12/2026 e populações de 06/12/2026. Resultados curtos e medições de desenvolvimento no Linux não entram nessas estatísticas.
